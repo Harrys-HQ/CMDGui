@@ -1,0 +1,12 @@
+[package]
+name = "cmdgui-terminal"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+
+[dependencies]
+gpui-kit.workspace = true
+cmdgui-shared.workspace = true
+portable-pty.workspace = true
+vt100.workspace = true
+async-channel.workspace = true

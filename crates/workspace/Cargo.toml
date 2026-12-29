@@ -1,0 +1,12 @@
+[package]
+name = "cmdgui-workspace"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+
+[dependencies]
+gpui-kit.workspace = true
+cmdgui-shared.workspace = true
+cmdgui-settings.workspace = true
+cmdgui-panels.workspace = true
+cmdgui-terminal.workspace = true

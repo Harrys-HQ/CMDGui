@@ -9,46 +9,38 @@ jobs:
   release:
     permissions:
       contents: write
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - platform: 'windows-latest'
-            args: ''
-          - platform: 'ubuntu-22.04'
-            args: ''
-
-    runs-on: ${{ matrix.platform }}
+    runs-on: windows-latest
 
     steps:
       - name: Checkout Code
         uses: actions/checkout@v4
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 20
-          cache: 'npm'
-
       - name: Install Rust stable
         uses: dtolnay/rust-toolchain@stable
 
-      - name: Install Linux Dependencies (Ubuntu)
-        if: matrix.platform == 'ubuntu-22.04'
+      - name: Rust Cache
+        uses: Swatinem/rust-cache@v2
+
+      - name: Resolve Release Version
+        id: meta
+        shell: pwsh
         run: |
-          sudo apt-get update
-          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf libasound2-dev libssl-dev
+          $tag = "${{ github.ref_name }}"
+          $version = $tag.TrimStart('v')
+          "version=$version" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
 
-      - name: Install Dependencies
-        run: npm ci
+      - name: Test, Build & Package
+        shell: pwsh
+        run: .\scripts\build-release.ps1 -Version "${{ steps.meta.outputs.version }}"
 
-      - name: Build & Release
-        uses: tauri-apps/tauri-action@v0
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Publish Draft GitHub Release
+        uses: softprops/action-gh-release@v2
         with:
-          tagName: v__VERSION__
-          releaseName: 'CmdGUI v__VERSION__'
-          releaseDraft: true
+          name: CmdGUI v${{ steps.meta.outputs.version }}
+          body_path: release_notes.md
+          draft: true
           prerelease: false
-          args: ${{ matrix.args }}
+          files: |
+            dist/CmdGUI_${{ steps.meta.outputs.version }}_x64-setup.exe
+            dist/CmdGUI_${{ steps.meta.outputs.version }}_x64-portable.exe
+            dist/latest.json

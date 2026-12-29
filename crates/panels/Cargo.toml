@@ -1,0 +1,12 @@
+[package]
+name = "cmdgui-panels"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+
+[dependencies]
+gpui-kit.workspace = true
+serde_json.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
