@@ -11,7 +11,9 @@ pub fn check_for_updates(url: &str) -> Result<UpdateStatus, String> {
         use std::os::windows::process::CommandExt;
         const CREATE_NO_WINDOW: u32 = 0x0800_0000;
         let script = format!(
-            "(Invoke-WebRequest -UseBasicParsing -TimeoutSec 8 -Uri '{}').Content",
+            "[Console]::OutputEncoding = [System.Text.Encoding]::UTF8; \
+             $r = Invoke-WebRequest -UseBasicParsing -TimeoutSec 8 -Uri '{}'; \
+             [System.Text.Encoding]::UTF8.GetString($r.RawContentStream.ToArray())",
             url.replace('\'', "''")
         );
         let output = std::process::Command::new("powershell")
@@ -99,8 +101,9 @@ pub fn is_newer_version(candidate: &str, current: &str) -> bool {
 
 /// Parses a `latest.json` manifest and compares its version against `current_version`.
 pub fn evaluate_manifest_json(json: &str, current_version: &str) -> Result<UpdateStatus, String> {
+    let clean = json.trim_start_matches('\u{feff}').trim();
     let manifest: UpdateManifest =
-        serde_json::from_str(json).map_err(|err| format!("Invalid update manifest: {err}"))?;
+        serde_json::from_str(clean).map_err(|err| format!("Invalid update manifest: {err}"))?;
 
     if is_newer_version(manifest.version(), current_version) {
         Ok(UpdateStatus::UpdateAvailable(manifest))
@@ -158,6 +161,15 @@ mod tests {
 
         assert_eq!(
             evaluate_manifest_json(legacy_json, APP_VERSION).expect("parse legacy manifest"),
+            UpdateStatus::UpToDate
+        );
+    }
+
+    #[test]
+    fn evaluate_manifest_handles_utf8_bom() {
+        let bom_json = "\u{feff}{\"version\":\"3.0.0\",\"notes\":\"CmdGUI v3.0.0\"}";
+        assert_eq!(
+            evaluate_manifest_json(bom_json, "3.0.0").expect("parse BOM manifest"),
             UpdateStatus::UpToDate
         );
     }

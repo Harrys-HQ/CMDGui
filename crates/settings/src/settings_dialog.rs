@@ -1035,7 +1035,7 @@ impl SettingsDialogView {
                                             .text_base()
                                             .font_semibold()
                                             .text_color(fg)
-                                            .child(format!("CMDGui-GPUI v{APP_VERSION}")),
+                                            .child(format!("CmdGUI v{APP_VERSION}")),
                                     )
                                     .child(
                                         div()
@@ -1261,7 +1261,7 @@ pub fn open_settings_dialog(
                         div()
                             .text_xs()
                             .text_color(gpui_kit::component::ActiveTheme::theme(cx).muted_foreground)
-                            .child(format!("CMDGui-GPUI v{APP_VERSION}")),
+                            .child(format!("CmdGUI v{APP_VERSION}")),
                     )
                     .child(
                         DialogClose::new()
