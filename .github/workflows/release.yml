@@ -29,6 +29,14 @@ jobs:
           $version = $tag.TrimStart('v')
           "version=$version" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
 
+      - name: Install NSIS
+        shell: pwsh
+        run: |
+          choco install nsis -y --no-progress
+          if (Test-Path 'C:\Program Files (x86)\NSIS') {
+            'C:\Program Files (x86)\NSIS' | Out-File -FilePath $env:GITHUB_PATH -Append
+          }
+
       - name: Test, Build & Package
         shell: pwsh
         run: .\scripts\build-release.ps1 -Version "${{ steps.meta.outputs.version }}"
@@ -40,6 +48,7 @@ jobs:
           body_path: release_notes.md
           draft: true
           prerelease: false
+          fail_on_unmatched_files: true
           files: |
             dist/CmdGUI_${{ steps.meta.outputs.version }}_x64-setup.exe
             dist/CmdGUI_${{ steps.meta.outputs.version }}_x64-portable.exe
